@@ -7,7 +7,8 @@ when its accuracy does not move?
 why the question is open. `docs/PLAN.md` holds the hypotheses and the thresholds, fixed
 before any measurement.
 
-**Status: proposal. No experiment has been run and there are no results here.**
+**Status: work in progress, started December 2026. The first experiment is running and
+there are no results here yet.**
 
 ## The idea in two paragraphs
 
@@ -27,11 +28,15 @@ curve.
 
     src/csr/shortcuts.py   plant a shortcut at a set strength; build counterfactual pairs
     src/csr/reliance.py    flip rate, shortcut following rate, patient-clustered bootstrap
-    tests/                 each check runs the instrument on a case with a known answer
+    src/csr/models.py      ResNet-18 with a width multiplier
+    src/csr/compress.py    global magnitude pruning, per-channel weight quantisation
+    scripts/prepare_brain.py   download the brain MRI set, build every shortcut variant
+    scripts/run_grid.py    the experiment: train, shrink four ways, save raw predictions
+    tests/                 each check runs the code on a case with a known answer
     docs/                  the gap and the plan
 
-The loaders, training and compression sweep are not written yet. The plan lists them in
-order.
+The first experiment (brain MRI, ResNet-18) is running. The second and third datasets and
+the analysis scripts are not written yet. The plan lists them in order.
 
 ## Setup
 

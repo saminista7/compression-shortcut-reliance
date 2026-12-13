@@ -253,8 +253,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--folds", type=int, nargs="+", default=list(range(N_FOLDS)))
     ap.add_argument("--channels", nargs="+", default=["tag", "jpeg", "resample"])
-    ap.add_argument("--strengths", type=float, nargs="+", default=[1 / 3, 0.8, 0.9, 0.95, 1.0])
-    ap.add_argument("--epochs", type=int, default=30)
+    ap.add_argument("--strengths", type=float, nargs="+", default=[1 / 3, 0.8, 0.95, 1.0])
+    ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--out", default="results/brain_resnet18")
     a = ap.parse_args()
 
@@ -266,13 +266,14 @@ def main():
     fold_idx = folds_by_patient(groups)
     for f in range(N_FOLDS):  # asserted, not assumed
         assert not set(groups[fold_idx == f]) & set(groups[fold_idx != f])
-    for fold in a.folds:
-        for ch in a.channels:
-            V = load_variants(ch)
-            for s in a.strengths:
+    # one channel at a time, all folds, so each channel can be analysed as soon as it is done
+    for ch in a.channels:
+        V = load_variants(ch)
+        for s in a.strengths:
+            for fold in a.folds:
                 run_cell(ch, s, fold, V, labels, fold_idx, a.epochs, out_dir)
-            del V
-            torch.cuda.empty_cache()
+        del V
+        torch.cuda.empty_cache()
 
 
 if __name__ == "__main__":

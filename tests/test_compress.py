@@ -26,10 +26,10 @@ def test_pruning_removes_the_smallest_weights():
 
 def test_quantised_channel_has_at_most_two_to_the_bits_values():
     torch.manual_seed(0)
-    m = ResNet18(3, 0.25)
+    m = ResNet18(3, 0.25).to(memory_format=torch.channels_last)  # the layout the runner uses
     compress.quantize_weights_(m, 3)
     for w in compress.prunable(m):
-        for ch in w.detach().view(w.shape[0], -1):
+        for ch in w.detach().reshape(w.shape[0], -1):
             assert ch.unique().numel() <= 2 ** 3 - 1
 
 

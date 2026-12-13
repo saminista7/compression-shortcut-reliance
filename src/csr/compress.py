@@ -52,6 +52,6 @@ def quantize_weights_(model: nn.Module, bits: int) -> None:
         raise ValueError("need at least 2 bits")
     levels = 2 ** (bits - 1) - 1
     for w in prunable(model):
-        flat = w.view(w.shape[0], -1)
+        flat = w.reshape(w.shape[0], -1)  # reshape, not view: weights may be channels_last
         scale = flat.abs().amax(dim=1, keepdim=True).clamp_min(1e-12) / levels
-        flat.copy_(torch.round(flat / scale).clamp_(-levels, levels) * scale)
+        w.copy_((torch.round(flat / scale).clamp_(-levels, levels) * scale).reshape(w.shape))

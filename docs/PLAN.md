@@ -103,4 +103,13 @@ follows.
 
 ## Change log
 
-- 2026-12-13: plan written. No changes yet.
+- 2026-12-13: plan written.
+- 2026-12-13, before any result was seen: the no-information control was written as
+  strength 0.5, which is wrong for a 3 class problem. It is 1/3, where the shortcut state is
+  uniform given the label. Fixed.
+- 2026-12-13, before any result was seen: one cell (train, prune, quantise, distil, narrow)
+  takes far longer on the RTX 3060 than I had allowed for. To fit the grid in about a night
+  I dropped strength 0.9, leaving 1/3, 0.8, 0.95 and 1.0, cut training from 30 to 20 epochs,
+  and use folds of a 5 fold patient split in place of five seeds on one split. Sparsity
+  levels are 50, 75, 90, 95, 98 % and weight quantisation is 8, 6, 5, 4, 3, 2 bit, weights
+  only. MobileNetV3 and PruDensNet are postponed until the ResNet-18 grid is done.

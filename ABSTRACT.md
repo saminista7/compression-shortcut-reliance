@@ -1,76 +1,81 @@
-# Does a smaller model cheat more? Measuring what compression does to shortcut reliance in medical image classifiers
+# Does a smaller model cheat more?
+
+Shortcut reliance in compressed medical image classifiers
 
 **Ahnaf Samin**
 Independent research, Dhaka, Bangladesh
 ORCID [0009-0004-1047-6632](https://orcid.org/0009-0004-1047-6632)
 
-**Status: proposal, started 13 December 2026.** No experiment has been run. There are no
-results in this repository yet. What exists is the research question, the reading behind it,
-a plan with thresholds fixed before any measurement, and the tested measurement instrument.
+**Status: work in progress, started December 2026.** Not published and not peer reviewed.
+The first experiment is running. There are no results in this repository yet.
 
 ---
 
 ## Abstract
 
-Medical image classifiers are routinely made smaller before they are deployed: pruned,
-quantised, distilled, or designed small from the start. The standard evidence that this is
-safe is one number, test accuracy, which usually stays about the same. Separately, it is now
-well documented that medical image classifiers often rely on shortcuts, signals that predict
-the label in the training data without being the disease: which hospital the image came
-from, a burned-in tag, how the file was compressed.
+Before a medical image classifier is deployed it is usually made smaller. It gets pruned,
+quantised, distilled, or it is designed small in the first place. The usual argument that
+this is safe is that test accuracy stays about the same.
 
-Nobody has measured how the first thing changes the second. Accuracy on a test set that
-shares the training shortcut cannot see it, because a model that reads the tumour and a
-model that reads the hospital score the same. The two literatures that could answer the
-question disagree with each other. Work on compression reports that pruning keeps the
-average and concentrates its errors on a small set of atypical examples. Work on robustness
-reports that pruning can remove reliance on spurious features and is offered as a remedy.
-Neither was measured on medical images with an instrument that isolates the shortcut.
+There is a second, separate problem in this field. A classifier can score well without
+looking at the disease at all, if something else in the image happens to go with the label
+in the training data: which hospital the scan came from, a marker burned into a corner, how
+the file was compressed. These are called shortcuts and they are well documented.
 
-This project measures it directly. A shortcut is planted in a clean, patient-split dataset
-at a known strength, so that its true contribution is known by construction. Reliance is
-then measured causally, on counterfactual pairs: the same patient image twice, identical
-anatomy, only the shortcut changed. The fraction of predictions that follow the shortcut
-instead of the anatomy is the quantity of interest. It is measured as a function of how the
-model was compressed (pruning, quantisation, distillation, small by design), how hard, and
-how strong the shortcut was in training.
+I could not find anyone who has measured how the first affects the second. Accuracy cannot
+show it, because on a test set that carries the same shortcut, a model that reads the tumour
+and a model that reads the hospital get the same score. The papers that come closest do not
+agree. Work on compression says pruning keeps average accuracy and pushes the new errors
+onto a small group of unusual cases. Work on robustness says pruning can remove reliance on
+spurious features and suggests it as a fix. Neither was tested on medical images with a
+measurement that isolates the shortcut.
 
-Four shortcut channels are used. Three are planted: JPEG compression history, resampling
-history, and a visible corner tag. One is natural and not planted at all: the hospital of
-origin in a multi-centre histopathology set. The JPEG channel also settles a question a
-recent audit left open on purpose: file headers predict labels in public benchmarks, but
-whether a network can read compression history from resized, decoded pixels has not been
-tested.
+So I measure it directly. I take a clean dataset split by patient and add a shortcut to it
+at a strength I choose, which means I know how much it really tells the model. Then I show
+each trained model the same patient image twice, with the anatomy identical and only the
+shortcut changed, and count how often the prediction goes with the shortcut and not with the
+anatomy. I do this for four ways of shrinking a model (pruning, quantisation, distillation,
+and training a narrower network), at several sizes, and at several shortcut strengths.
 
-Either direction of result is a finding. If compression raises shortcut reliance while
-accuracy holds, then every "lightweight model matches the large one" claim in this field is
-missing a safety measurement, including the one in my own published work. If compression
-lowers it, pruning is a free mitigation and the mechanism is worth stating. If the answer
-depends on the kind of compression, that is the most useful result of the three, because
-practitioners choose between them with no guidance today.
+Three of the shortcuts are added by me: JPEG compression history, resampling history, and a
+visible corner tag. A fourth arm uses one that is already there, the hospital of origin in a
+multi-centre histopathology set. The JPEG arm also answers something a recent audit left
+open. That audit showed file headers can predict labels in public benchmarks, but said it
+had not tested whether a network can pick up compression history from the decoded and
+resized pixels it actually sees.
 
-## What is new
+Whichever way it comes out is worth knowing. If smaller models lean on the shortcut more
+while accuracy holds, then papers claiming a lightweight model matches a large one are
+missing a safety check, and that includes my own PruDensNet paper. If they lean on it less,
+pruning is a cheap fix and I want to understand why. If it depends on the method, people
+choosing between pruning and distillation would finally have something to go on.
 
-1. The first causal measurement of shortcut reliance as a function of model compression in
-   medical imaging, with the shortcut's true strength known by construction.
-2. A separation of four ways of making a model small that the literature treats as one.
-3. A direct test of whether compression history survives decode and resize as a usable
-   signal, which existing header-level audits bound but do not answer.
-4. A reporting recommendation: a single extra number, measured on counterfactual pairs, that
-   an efficient-model paper can report next to accuracy.
+## What I think is new here
 
-## What exists so far
+- A direct measurement of shortcut reliance against model compression on medical images,
+  where the real strength of the shortcut is known because I set it.
+- Pruning, quantisation, distillation and narrow training compared side by side. Most
+  papers treat them as the same thing.
+- A test of whether compression history survives decoding and resizing as something a
+  network can use.
+- One extra number that a paper on efficient models could report next to accuracy.
 
-- The reading and the gap, with sources: `docs/RESEARCH_GAP.md`
-- The plan, with hypotheses and thresholds fixed before measurement: `docs/PLAN.md`
-- The measurement instrument: shortcut planting at a set correlation, counterfactual pairs,
-  and the reliance metrics with a patient-clustered bootstrap. Each is tested against a case
-  whose answer is known exactly: `src/csr/`, `tests/`
+## Done so far
 
-## Remaining
+- The reading behind the question, with sources: `docs/RESEARCH_GAP.md`
+- The plan, with hypotheses and pass or fail thresholds written down before running
+  anything: `docs/PLAN.md`
+- Data preparation for the Figshare brain tumour MRI set: 3,049 slices from 232 patients,
+  split by patient.
+- Code for adding the shortcuts, building the image pairs, and computing the metrics with
+  confidence intervals resampled by patient. Every piece is tested on a case where the right
+  answer is known.
+- The models and the four compression methods, and the script that runs the experiment.
 
-Everything empirical: data loaders with patient-level splits, the training and compression
-sweep, the natural-shortcut arm, the mechanism probes, and the write-up.
+## Still to do
+
+Finish the brain MRI runs, then the second and third datasets, the hospital arm, the
+analysis of what the network keeps and loses internally, and the write-up.
 
 ## Code
 

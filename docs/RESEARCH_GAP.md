@@ -29,7 +29,7 @@ Done in November 2026, for mammography and for brain MRI.
 
 ## What those papers leave open
 
-The header audit on brain MRI says in so many words that its header-only probe is a bound on
+The header audit on brain MRI says directly that its header-only probe is a bound on
 how confounded source and label are, and not evidence of a channel the network uses, because
 the network only sees resized, decoded pixels. Whether compression history survives that
 step as a usable signal is not tested there. The mammography origin paper notes that proving
@@ -84,7 +84,7 @@ Model compression is validated by accuracy, shortcut reliance is invisible to ac
 nobody has measured the second as a function of the first on medical images with the
 shortcut's true strength known.
 
-## Honest risks
+## Risks
 
 - Someone may have published this in the general vision literature under words I did not
   search. Step 0 of the plan exists to find that before any GPU time is spent.
